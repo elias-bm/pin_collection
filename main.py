@@ -1,8 +1,4 @@
-from pin import Pin
-
-def main():
-    pin1 = Pin()
-    print(pin1.add_pin())
+from gui import *
 
 if __name__ == "__main__":
-    main()
+    main_gui()
