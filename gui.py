@@ -43,6 +43,7 @@ class WindowPage:
     def add_page(self):
         self.main_frame.pack_forget()
         self.add_frame.pack(expand=True, fill="both")
+        self.canvas.yview_moveto(0)
         self.add_back_button.pack(anchor="nw", padx=10, pady=10)
         self.canvas.pack(side="left", fill="both", expand=True)
         self.scrollbar.pack(side="right", fill="y")
@@ -52,7 +53,7 @@ class WindowPage:
         self.pin_name_label = tk.Label(self.input_frame, text="Pin Name", font=("Arial", 16, "bold"))
         self.pin_name_label.pack()
         self.pin_name_entry = tk.Entry(self.input_frame)
-        self.pin_name_entry.pack()
+        self.pin_name_entry.pack(pady=(25,25))
         
         self.edition_type_label = tk.Label(self.input_frame, text="Edition Type", font=("Arial", 16, "bold"))
         self.edition_type_label.pack(pady=(25,0))      
@@ -62,11 +63,13 @@ class WindowPage:
         self.limited_edition = tk.Radiobutton(self.input_frame, text="Limited Edition", font=("Arial", 14), variable=self.edition_type, value="Limited Edition")
         self.artist_proof = tk.Radiobutton(self.input_frame, text="Artist Proof", font=("Arial", 14), variable=self.edition_type, value="Artist Proof")
         self.pre_production = tk.Radiobutton(self.input_frame, text="Pre-Production", font=("Arial", 14), variable=self.edition_type, value="Pre-Production")
+        self.fantasy = tk.Radiobutton(self.input_frame, text="Fantasy Pin", font=("Arial", 14), variable=self.edition_type, value="Fantasy")
         self.open_edition.pack()
         self.limited_release.pack()
         self.limited_edition.pack()
         self.artist_proof.pack()
         self.pre_production.pack()
+        self.fantasy.pack()
         self.deselect_edition = tk.Button(self.input_frame, text="Clear Selection", command=lambda: self.edition_type.set(""))
         self.deselect_edition.pack()
 
@@ -86,85 +89,113 @@ class WindowPage:
 
         self.sale_type_label = tk.Label(self.input_frame, text="Series / Collection", font=("Arial", 16, "bold"))
         self.sale_type_label.pack(pady=(25,0)) 
-        self.emperor = tk.BooleanVar()
-        self.hidden = tk.BooleanVar()
+
+        self.winnie = tk.BooleanVar()
         self.mermaid = tk.BooleanVar()
+        self.stitch = tk.BooleanVar()
+        self.tinker = tk.BooleanVar()
+        self.dumbo = tk.BooleanVar()
+        self.princess = tk.BooleanVar()
         self.pixar = tk.BooleanVar()
         self.mickey = tk.BooleanVar()
-        self.princess = tk.BooleanVar()
-        self.winnie = tk.BooleanVar()
-        self.dumbo = tk.BooleanVar()
-        self.bear = tk.BooleanVar()
-        self.stitch = tk.BooleanVar()
+        self.hidden = tk.BooleanVar()
         self.chicken = tk.BooleanVar()
-        self.attractions = tk.BooleanVar()
-        self.tinker = tk.BooleanVar()
+        self.bear = tk.BooleanVar()
+        self.cutesy = tk.BooleanVar()
 
-        tk.Checkbutton(self.input_frame, text="The Emperor's New Groove", variable=self.emperor, font=("Arial", 14)).pack()
-        tk.Checkbutton(self.input_frame, text="Hidden Mickey", variable=self.hidden, font=("Arial", 14)).pack()
+        tk.Checkbutton(self.input_frame, text="Winnie the Pooh", variable=self.winnie, font=("Arial", 14)).pack()
         tk.Checkbutton(self.input_frame, text="The Little Mermaid", variable=self.mermaid, font=("Arial", 14)).pack()
+        tk.Checkbutton(self.input_frame, text="Stitch", variable=self.stitch, font=("Arial", 14)).pack()
+        tk.Checkbutton(self.input_frame, text="Tinker Bell", variable=self.tinker, font=("Arial", 14)).pack()
+        tk.Checkbutton(self.input_frame, text="Dumbo", variable=self.dumbo, font=("Arial", 14)).pack()
+        tk.Checkbutton(self.input_frame, text="Princess", variable=self.princess, font=("Arial", 14)).pack()
         tk.Checkbutton(self.input_frame, text="Pixar", variable=self.pixar, font=("Arial", 14)).pack()
         tk.Checkbutton(self.input_frame, text="Mickey & Friends", variable=self.mickey, font=("Arial", 14)).pack()
-        tk.Checkbutton(self.input_frame, text="Princess", variable=self.princess, font=("Arial", 14)).pack()
-        tk.Checkbutton(self.input_frame, text="Winnie the Pooh", variable=self.winnie, font=("Arial", 14)).pack()
-        tk.Checkbutton(self.input_frame, text="Dumbo", variable=self.dumbo, font=("Arial", 14)).pack()
-        tk.Checkbutton(self.input_frame, text="Brother Bear", variable=self.bear, font=("Arial", 14)).pack()
-        tk.Checkbutton(self.input_frame, text="Stitch", variable=self.stitch, font=("Arial", 14)).pack()
+        tk.Checkbutton(self.input_frame, text="Hidden Mickey", variable=self.hidden, font=("Arial", 14)).pack()
         tk.Checkbutton(self.input_frame, text="Chicken Little", variable=self.chicken, font=("Arial", 14)).pack()
-        tk.Checkbutton(self.input_frame, text="Attractions", variable=self.attractions, font=("Arial", 14)).pack()
-        tk.Checkbutton(self.input_frame, text="Tinker Bell", variable=self.tinker, font=("Arial", 14)).pack()
+        tk.Checkbutton(self.input_frame, text="Brother Bear", variable=self.bear, font=("Arial", 14)).pack()
+        tk.Checkbutton(self.input_frame, text="Cutesy", variable=self.cutesy, font=("Arial", 14)).pack()
 
         self.description_label = tk.Label(self.input_frame, text="Description", font=("Arial", 16, "bold"))
         self.description_label.pack(pady=(25,0)) 
         self.description = tk.Text(self.input_frame, width=40, height=10)
         self.description.pack()
 
-        self.done_button = tk.Button(self.input_frame, text="Done", font=("Arial", 16, "bold"), command=self.done_button_click)
-        self.done_button.pack(pady=(25,25))
+        self.done_frame = tk.Frame(self.input_frame)
+        self.done_frame.pack(pady=(25,25))
+        self.done_button = tk.Button(self.done_frame, text="Done", font=("Arial", 16, "bold"), command=self.done_button_click)
+        self.done_button.grid(row=0, column=0)
 
     def done_button_click(self):
         if self.pin_name_entry.get() == "":
-          self.error = tk.Label(self.input_frame, text="Enter a pin name", font=("Arial", 14), fg="red")
-          self.error.pack()
+          self.error = tk.Label(self.done_frame, text="Enter a pin name", font=("Arial", 14), fg="red")
+          self.error.grid(row=0, column=1, padx=10)
           self.error.after(2000, self.error.destroy)
           return
 
-        series = []
-        if self.emperor:
-            series.append("The Emperor's New Groove")
-        if self.hidden:
-            series.append("Hidden Mickey")
-        if self.mermaid:
-            series.append("The Little Mermaid")
-        if self.pixar:
-            series.append("Pixar")
-        if self.mickey:
-            series.append("Mickey & Friends")
-        if self.princess:
-            series.append("Princess")
-        if self.winnie:
-            series.append("Winnie the Pooh")
-        if self.dumbo:
-            series.append("Dumbo")
-        if self.bear:
-            series.append("Brother Bear")
-        if self.stitch:
-            series.append("Stitch")
-        if self.chicken:
-            series.append("Chicken Little")
-        if self.attractions:
-            series.append("Attractions")
-        if self.tinker:
-            series.append("Tinker Bell")
+        self.series = []
+        self.check = False
+
+        if self.winnie.get():
+            self.series.append("Winnie the Pooh")
+            self.check = True
+        if self.mermaid.get():
+            self.series.append("The Little Mermaid")
+            self.check = True
+        if self.stitch.get():
+            self.series.append("Stitch")
+            self.check = True
+        if self.tinker.get():
+            self.series.append("Tinker Bell")
+            self.check = True
+        if self.dumbo.get():
+            self.series.append("Dumbo")
+            self.check = True
+        if self.princess.get():
+            self.series.append("Princess")
+            self.check = True
+        if self.pixar.get():
+            self.series.append("Pixar")
+            self.check = True
+        if self.mickey.get():
+            self.series.append("Mickey & Friends")
+            self.check = True
+        if self.hidden.get():
+            self.series.append("Hidden Mickey")
+            self.check = True
+        if self.chicken.get():
+            self.series.append("Chicken Little")
+            self.check = True
+        if self.bear.get():
+            self.series.append("Brother Bear")
+            self.check = True
+        if self.cutesy.get():
+            self.series.append("Cutesy")
+            self.check = True
+        if self.check == False:
+            self.series = None
+
+        self.edition_value = self.edition_type.get()
+        if self.edition_value == "":
+            self.edition_value = None
+        self.sale_value = self.sale_type.get()
+        if self.sale_value == "":
+            self.sale_value = None
+        self.description_value = self.description.get("1.0", "end-1c")
+        if self.description_value == "":
+            self.description_value = None
 
         pin = Pin(
             name=self.pin_name_entry.get(),
-            edition=self.edition_type.get(),
-            sale=self.sale_type.get(),
-            series=series,
-            description=self.description.get("1.0", "end-1c")
+            edition=self.edition_value,
+            sale=self.sale_value,
+            series=self.series,
+            description=self.description_value
         )
-     
+
+        pin.create()
+        print(pin.pin)
+        
     def view_page(self):
         self.main_frame.pack_forget()
         self.view_frame.pack(expand=True, fill="both")
