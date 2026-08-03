@@ -194,7 +194,7 @@ class WindowPage:
         )
 
         pin.create()
-        print(pin.pin)
+        pin.save()
         
     def view_page(self):
         self.main_frame.pack_forget()
