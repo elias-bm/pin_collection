@@ -1,4 +1,5 @@
 import tkinter as tk
+import json
 from pin import Pin
 
 class WindowPage:
@@ -49,6 +50,9 @@ class WindowPage:
         self.scrollbar.pack(side="right", fill="y")
         self.canvas.update_idletasks()
         self.canvas.coords(self.canvas_window, self.canvas.winfo_width() / 2, 0)
+
+        self.canvas.bind_all("<Button-4>", lambda event: self.canvas.yview_scroll(-1, "units"))
+        self.canvas.bind_all("<Button-5>", lambda event: self.canvas.yview_scroll(1, "units"))
 
         self.pin_name_label = tk.Label(self.input_frame, text="Pin Name", font=("Arial", 16, "bold"))
         self.pin_name_label.pack()
@@ -200,6 +204,57 @@ class WindowPage:
         self.main_frame.pack_forget()
         self.view_frame.pack(expand=True, fill="both")
         self.view_back_button.pack(anchor="nw", padx=10, pady=10)
+
+        if not hasattr(self, "view_canvas"):
+            self.view_canvas = tk.Canvas(self.view_frame)
+
+            self.view_scrollbar = tk.Scrollbar(self.view_frame, orient="vertical", command=self.view_canvas.yview)
+            self.view_canvas.configure(yscrollcommand=self.view_scrollbar.set)
+            self.view_scrollbar.pack(side="right", fill="y")
+            self.view_canvas.pack(side="left", fill="both", expand=True)
+            self.pin_list_frame = tk.Frame(self.view_canvas)
+            self.view_canvas_window = self.view_canvas.create_window((0, 0), window=self.pin_list_frame, anchor="nw")
+            self.view_canvas.bind("<Configure>", lambda event: self.view_canvas.itemconfig(self.view_canvas_window, width=event.width))
+            self.pin_list_frame.bind("<Configure>", lambda e: self.view_canvas.configure(scrollregion=self.view_canvas.bbox("all")))
+
+        self.view_canvas.bind_all("<Button-4>", lambda event: self.view_canvas.yview_scroll(-1, "units"))
+        self.view_canvas.bind_all("<Button-5>", lambda event: self.view_canvas.yview_scroll(1, "units"))
+        self.view_canvas.yview_moveto(0)
+
+        pins = self.load_pins()
+
+        row = 0
+        if pins:
+            for pin in pins:
+                if row == 0:
+                    tk.Label(self.pin_list_frame, text="", font=("Arial", 24, "bold"), height=1).grid(row=row, column=0)
+                    row += 1
+                else:
+                    tk.Label(self.pin_list_frame, text="---------------------------", font=("Arial", 24, "bold"), height=2).grid(row=row, column=0, sticky="e")
+                    tk.Label(self.pin_list_frame, text="---------------------------", font=("Arial", 24, "bold"), height=2).grid(row=row, column=1, sticky="w")
+                    row += 1
+                for data in pin:
+                    for key, value in data.items():
+                        if isinstance(value, list):
+                            tk.Label(self.pin_list_frame, text=key, font=("Arial", 24, "bold")).grid(row=row, column=0, padx=25, sticky="w")
+                            for series in value:
+                                tk.Label(self.pin_list_frame, text=series, font=("Arial", 24)).grid(row=row, column=1, padx=25, sticky="w")
+                                row += 1
+                        else:
+                            tk.Label(self.pin_list_frame, text=key, font=("Arial", 24, "bold")).grid(row=row, column=0, padx=25, sticky="w")
+                            tk.Label(self.pin_list_frame, text=value, font=("Arial", 24)).grid(row=row, column=1, padx=25, sticky="w")
+                            row += 1
+
+    def load_pins(self):
+        try:
+            with open("data.json", "r") as file:
+                pins = json.load(file)
+            return pins
+        except FileNotFoundError:
+            return []
+        except json.JSONDecodeError:
+            print("Error: data.json has invalid formatting")
+            return []
 
 def main_gui():
     jaspin = WindowPage()
